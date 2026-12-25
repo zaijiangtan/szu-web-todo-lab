@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
-import { TodoInput } from './components/TodoInput';
-import { TodoList } from './components/TodoList';
+import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
+import { ArchivePage } from './pages/ArchivePage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { TodoDetailPage } from './pages/TodoDetailPage';
+import { TodoListPage } from './pages/TodoListPage';
 import type { Todo } from './types/todo';
 import { loadTodosFromStorage, saveTodosToStorage } from './utils/storage';
 
@@ -13,7 +16,6 @@ export function App() {
     saveTodosToStorage(todos);
   }, [todos]);
 
-  // 使用函数式更新：确保同一事件内连续调用 addTodo 两次时不会基于旧快照互相覆盖
   const handleAdd = (title: string, description: string) => {
     const next: Todo = {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -50,33 +52,56 @@ export function App() {
     setTodos((prev) => prev.filter((item) => item.id !== id));
   };
 
-  const doneCount = todos.filter((t) => t.completed).length;
-
   return (
-    <main className="app-shell">
-      <header className="app-header">
-        <h1>Todo 应用 (W12 状态提升与持久化)</h1>
-        <span>
-          共 {todos.length} 项 / 已完成 {doneCount} 项
-        </span>
-      </header>
-      {storageWarning && (
-        <p className="feedback warn" role="alert">
-          {storageWarning}
-        </p>
-      )}
-      <TodoInput onAdd={handleAdd} />
-      <div className="filters">
-        <button type="button" className="btn-secondary" onClick={handleBatchDemo}>
-          测试连续添加两条任务
-        </button>
-      </div>
-      <TodoList
-        todos={todos}
-        onToggle={handleToggle}
-        onDelete={handleDelete}
-      />
-    </main>
+    <BrowserRouter>
+      <main className="app-shell">
+        <header className="app-header">
+          <h1>Todo 多页面应用 (W13 / V4.0)</h1>
+          <nav className="nav" aria-label="主导航">
+            <NavLink to="/" end>
+              任务列表
+            </NavLink>
+            <NavLink to="/archive">归档页</NavLink>
+          </nav>
+        </header>
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <TodoListPage
+                todos={todos}
+                onAdd={handleAdd}
+                onToggle={handleToggle}
+                onDelete={handleDelete}
+                onBatchDemo={handleBatchDemo}
+                warning={storageWarning}
+              />
+            }
+          />
+          <Route
+            path="/archive"
+            element={
+              <ArchivePage
+                todos={todos}
+                onToggle={handleToggle}
+                onDelete={handleDelete}
+              />
+            }
+          />
+          <Route
+            path="/todos/:id"
+            element={
+              <TodoDetailPage
+                todos={todos}
+                onToggle={handleToggle}
+                onDelete={handleDelete}
+              />
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </main>
+    </BrowserRouter>
   );
 }
 

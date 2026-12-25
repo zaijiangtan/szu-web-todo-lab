@@ -6,6 +6,7 @@ interface TodoListProps {
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
   emptyText?: string;
+  showDetailLink?: boolean;
 }
 
 export function TodoList({
@@ -13,6 +14,7 @@ export function TodoList({
   onToggle,
   onDelete,
   emptyText = '暂无任务',
+  showDetailLink = true,
 }: TodoListProps) {
   if (todos.length === 0) {
     return <p className="empty-state">{emptyText}</p>;
@@ -26,6 +28,7 @@ export function TodoList({
           todo={todo}
           onToggle={onToggle}
           onDelete={onDelete}
+          showDetailLink={showDetailLink}
         />
       ))}
     </ul>
