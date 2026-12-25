@@ -19,7 +19,7 @@ export function App() {
   } = useTodosApi();
 
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <main className="app-shell">
         <header className="app-header">
           <h1>Todo 综合应用 (W15 / V5.0)</h1>

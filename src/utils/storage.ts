@@ -6,6 +6,7 @@ export const STORAGE_KEY = 'szu_web_todo_items_v1';
 export interface LoadStorageResult {
   todos: Todo[];
   warning: string | null;
+  initialized: boolean;
 }
 
 /**
@@ -16,8 +17,8 @@ export interface LoadStorageResult {
 export function loadTodosFromStorage(): LoadStorageResult {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      return { todos: [], warning: null };
+    if (raw === null) {
+      return { todos: [], warning: null, initialized: false };
     }
     const parsed: unknown = JSON.parse(raw);
     const checked = parseTodoArray(parsed);
@@ -25,13 +26,15 @@ export function loadTodosFromStorage(): LoadStorageResult {
       return {
         todos: [],
         warning: `本地缓存数据格式非法，已安全回退为空列表：${checked.message}`,
+        initialized: true,
       };
     }
-    return { todos: checked.value, warning: null };
+    return { todos: checked.value, warning: null, initialized: true };
   } catch {
     return {
       todos: [],
       warning: '本地缓存 JSON 解析失败，已安全回退为空列表',
+      initialized: true,
     };
   }
 }

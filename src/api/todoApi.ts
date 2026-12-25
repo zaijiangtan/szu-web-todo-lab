@@ -130,11 +130,32 @@ async function requestEnvelope(path: string, options: RequestOptions = {}): Prom
   }
 }
 
+const SEED_TODOS: Todo[] = [
+  {
+    id: 'todo-seed-1',
+    title: '完成 W13 路由与参数校验',
+    description: '支持 /、/archive、/todos/:id 与 404 回退',
+    completed: true,
+    createdAt: '2026-12-01T09:00:00.000Z',
+  },
+  {
+    id: 'todo-seed-2',
+    title: '验证 V5.0 四类错误处理与取消逻辑',
+    description: '区分 network / http / business / data 错误与 AbortController',
+    completed: false,
+    createdAt: '2026-12-15T10:30:00.000Z',
+  },
+];
+
 export async function fetchTodos(signal?: AbortSignal, query = ''): Promise<Todo[]> {
   if (USE_MOCK) {
     const loaded = loadTodosFromStorage();
     if (loaded.warning) {
       throw new ApiError({ kind: 'data', message: loaded.warning });
+    }
+    if (!loaded.initialized) {
+      saveTodosToStorage(SEED_TODOS);
+      return SEED_TODOS;
     }
     return loaded.todos;
   }
