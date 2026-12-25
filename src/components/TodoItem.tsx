@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Todo } from '../types/todo';
 
@@ -8,7 +9,11 @@ interface TodoItemProps {
   showDetailLink?: boolean;
 }
 
-export function TodoItem({
+/**
+ * W14：配合父组件 useCallback 使用 React.memo，
+ * 避免切换筛选或输入无关状态时未变更任务项重复重渲染。
+ */
+export const TodoItem = memo(function TodoItem({
   todo,
   onToggle,
   onDelete,
@@ -40,4 +45,4 @@ export function TodoItem({
       </div>
     </li>
   );
-}
+});

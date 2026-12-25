@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { TodoInput } from '../components/TodoInput';
 import { TodoList } from '../components/TodoList';
 import type { Todo, TodoFilter } from '../types/todo';
@@ -22,13 +22,18 @@ export function TodoListPage({
 }: TodoListPageProps) {
   const [filter, setFilter] = useState<TodoFilter>('all');
 
-  const visibleTodos = todos.filter((item) => {
-    if (filter === 'active') return !item.completed;
-    if (filter === 'completed') return item.completed;
-    return true;
-  });
+  const visibleTodos = useMemo(() => {
+    return todos.filter((item) => {
+      if (filter === 'active') return !item.completed;
+      if (filter === 'completed') return item.completed;
+      return true;
+    });
+  }, [todos, filter]);
 
-  const activeCount = todos.filter((t) => !t.completed).length;
+  const activeCount = useMemo(
+    () => todos.reduce((count, t) => count + (t.completed ? 0 : 1), 0),
+    [todos]
+  );
 
   return (
     <section>
