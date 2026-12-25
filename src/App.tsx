@@ -1,19 +1,28 @@
 import { BrowserRouter, NavLink, Route, Routes } from 'react-router-dom';
-import { useLocalTodos } from './hooks/useLocalTodos';
+import { useTodosApi } from './hooks/useTodosApi';
 import { ArchivePage } from './pages/ArchivePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { TodoDetailPage } from './pages/TodoDetailPage';
 import { TodoListPage } from './pages/TodoListPage';
 
 export function App() {
-  const { todos, warning, addTodo, addBatchDemo, toggleTodo, deleteTodo } =
-    useLocalTodos();
+  const {
+    todos,
+    status,
+    errorMessage,
+    notice,
+    reload,
+    addTodo,
+    addBatchDemo,
+    toggleTodo,
+    deleteTodo,
+  } = useTodosApi();
 
   return (
     <BrowserRouter>
       <main className="app-shell">
         <header className="app-header">
-          <h1>Todo 多页面应用 (W14 自定义 Hook 与性能优化)</h1>
+          <h1>Todo 综合应用 (W15 / V5.0)</h1>
           <nav className="nav" aria-label="主导航">
             <NavLink to="/" end>
               任务列表
@@ -27,11 +36,14 @@ export function App() {
             element={
               <TodoListPage
                 todos={todos}
+                status={status}
+                errorMessage={errorMessage}
+                notice={notice}
+                onReload={reload}
                 onAdd={addTodo}
                 onToggle={toggleTodo}
                 onDelete={deleteTodo}
                 onBatchDemo={addBatchDemo}
-                warning={warning}
               />
             }
           />
@@ -40,8 +52,8 @@ export function App() {
             element={
               <ArchivePage
                 todos={todos}
-                onToggle={toggleTodo}
-                onDelete={deleteTodo}
+                onToggle={(id) => void toggleTodo(id)}
+                onDelete={(id) => void deleteTodo(id)}
               />
             }
           />
@@ -50,8 +62,8 @@ export function App() {
             element={
               <TodoDetailPage
                 todos={todos}
-                onToggle={toggleTodo}
-                onDelete={deleteTodo}
+                onToggle={(id) => void toggleTodo(id)}
+                onDelete={(id) => void deleteTodo(id)}
               />
             }
           />
